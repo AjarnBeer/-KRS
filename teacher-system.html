@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจัดการครู — โรงเรียนสมาร์ทเทคนิค</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a56a0;--primary-light:#e6f1fb;--primary-mid:#378add;
+  --accent:#1d9e75;--accent-light:#e1f5ee;
+  --warn:#ba7517;--warn-light:#faeeda;
+  --danger:#a32d2d;--danger-light:#fcebeb;
+  --bg:#f5f7fa;--surface:#ffffff;--surface2:#f1f3f7;
+  --border:#e2e6ed;--border2:#c8cfd8;
+  --text:#1a1e2e;--text2:#5a6275;--text3:#9aa0ad;
+  --radius:8px;--radius-lg:12px;
+  --shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+/* ─── LOGIN ─── */
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1a3a6e 0%,#1a56a0 60%,#1d9e75 100%)}
+.login-card{background:var(--surface);border-radius:var(--radius-lg);padding:2.5rem;width:360px;box-shadow:0 8px 32px rgba(0,0,0,0.18)}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo-icon{width:60px;height:60px;background:var(--primary);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:30px;margin-bottom:12px}
+.login-logo h1{font-size:18px;font-weight:600}
+.login-logo p{font-size:13px;color:var(--text2);margin-top:3px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:13px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-size:14px;font-family:'Sarabun',sans-serif;color:var(--text);background:var(--surface);transition:border .15s}
+.form-input:focus{outline:none;border-color:var(--primary-mid);box-shadow:0 0 0 3px rgba(55,138,221,0.12)}
+select.form-input{cursor:pointer}
+textarea.form-input{resize:vertical;min-height:80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 18px;border-radius:var(--radius);font-size:14px;font-weight:500;font-family:'Sarabun',sans-serif;cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{background:#174d8a}
+.btn-success{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-success:hover{background:#0f6e56}
+.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-danger:hover{background:#7a1f1f}
+.btn-sm{padding:5px 12px;font-size:12.5px}
+.btn-block{width:100%}
+.login-switch{text-align:center;margin-top:1rem;font-size:13px;color:var(--text2)}
+.login-switch a{color:var(--primary);cursor:pointer;font-weight:500}
+
+/* ─── APP SHELL ─── */
+.app{display:none;flex-direction:column;min-height:100vh}
+.topbar{background:var(--primary);height:54px;display:flex;align-items:center;padding:0 1.5rem;gap:1rem;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+.topbar-brand{color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.topbar-school{color:rgba(255,255,255,.6);font-size:12px;margin-left:4px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.notif-btn{position:relative;background:rgba(255,255,255,.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:background .15s}
+.notif-btn:hover{background:rgba(255,255,255,.25)}
+.notif-badge{position:absolute;top:4px;right:4px;width:16px;height:16px;background:#e24b4a;border-radius:50%;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.user-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px 4px 4px;cursor:pointer;transition:background .15s}
+.user-chip:hover{background:rgba(255,255,255,.2)}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+.user-name{font-size:13px;color:#fff;font-weight:500}
+.user-role-badge{font-size:10px;background:#e24b4a;color:#fff;padding:1px 6px;border-radius:10px;font-weight:600}
+
+.layout{display:flex;flex:1}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:1rem .75rem;display:flex;flex-direction:column;gap:2px;position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto}
+.nav-section{font-size:10.5px;font-weight:600;color:var(--text3);padding:10px 10px 4px;letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:14px;color:var(--text2);border:none;background:transparent;width:100%;text-align:left;transition:all .15s;font-family:'Sarabun',sans-serif}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--primary-light);color:var(--primary);font-weight:600}
+.nav-item i{font-size:18px;flex-shrink:0}
+.nav-item .nav-badge{margin-left:auto;background:#e24b4a;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700}
+.nav-divider{height:1px;background:var(--border);margin:8px 0}
+
+.content{flex:1;padding:1.5rem;min-width:0;overflow-y:auto}
+.page{display:none}
+.page.active{display:block}
+
+/* ─── COMPONENTS ─── */
+.page-header{margin-bottom:1.25rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.page-header-left h2{font-size:20px;font-weight:600}
+.page-header-left p{font-size:13px;color:var(--text2);margin-top:3px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow)}
+.card+.card{margin-top:1rem}
+.card-title{font-size:15px;font-weight:600;margin-bottom:1rem}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.stat-icon.blue{background:var(--primary-light);color:var(--primary)}
+.stat-icon.green{background:var(--accent-light);color:var(--accent)}
+.stat-icon.warn{background:var(--warn-light);color:var(--warn)}
+.stat-icon.red{background:var(--danger-light);color:var(--danger)}
+.stat-val{font-size:26px;font-weight:700;line-height:1}
+.stat-val.blue{color:var(--primary)}
+.stat-val.green{color:var(--accent)}
+.stat-val.warn{color:var(--warn)}
+.stat-val.red{color:var(--danger)}
+.stat-label{font-size:12.5px;color:var(--text2);margin-top:4px}
+
+.table{width:100%;border-collapse:collapse;font-size:13.5px}
+.table th{text-align:left;padding:9px 10px;font-weight:600;font-size:12px;color:var(--text2);background:var(--surface2);border-bottom:1px solid var(--border)}
+.table td{padding:10px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tbody tr:hover td{background:#f9fbfd}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+.badge-blue{background:var(--primary-light);color:var(--primary)}
+.badge-green{background:var(--accent-light);color:#0f6e56}
+.badge-warn{background:var(--warn-light);color:var(--warn)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.badge-admin{background:#3c3489;color:#fff}
+
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.tab{padding:9px 18px;font-size:13.5px;cursor:pointer;border:none;background:transparent;color:var(--text2);font-family:'Sarabun',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-weight:500}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+
+/* ─── TIMETABLE GRID ─── */
+.timetable{display:grid;grid-template-columns:80px repeat(5,1fr);gap:3px;font-size:12px}
+.tt-header{background:var(--primary);color:#fff;padding:8px 6px;text-align:center;border-radius:6px;font-weight:600;font-size:12px}
+.tt-time{background:var(--surface2);padding:6px;text-align:center;border-radius:6px;color:var(--text2);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;font-weight:500}
+.tt-cell{padding:6px;border-radius:6px;min-height:56px;display:flex;flex-direction:column;justify-content:center;cursor:default;border:1px solid transparent;transition:all .15s}
+.tt-cell.empty{background:var(--surface2);border-color:var(--border)}
+.tt-cell.has-sub{background:#fef6e4;border-color:#f5c76a;cursor:pointer}
+.tt-cell.has-sub:hover{background:#faeeda}
+.tt-cell.my-class{background:var(--primary-light);border-color:#b5d4f4}
+.tt-cell.no-class{background:var(--accent-light);border-color:#9fe1cb}
+.tt-cell.drag-over{background:#e0f7ef;border:2px dashed var(--accent)!important}
+.tt-cn{font-weight:600;color:var(--text);font-size:12px}
+.tt-rm{color:var(--text2);font-size:11px;margin-top:1px}
+.tt-sb{font-size:10.5px;color:var(--warn);font-weight:600;margin-top:2px}
+
+/* ─── ADMIN SCHEDULE ─── */
+.teacher-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:1rem}
+.teacher-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;cursor:grab;display:flex;align-items:center;gap:8px;transition:all .15s;user-select:none}
+.teacher-card:hover{border-color:var(--primary-mid);box-shadow:0 2px 8px rgba(26,86,160,.12)}
+.teacher-card.dragging{opacity:.5;cursor:grabbing}
+.teacher-card.unavailable{opacity:.4;cursor:not-allowed;background:var(--surface2)}
+.tc-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.tc-name{font-size:12.5px;font-weight:500;line-height:1.3}
+.tc-sub{font-size:11px;color:var(--text2)}
+
+.assign-grid{display:grid;grid-template-columns:80px repeat(5,1fr);gap:3px}
+.assign-header{background:var(--primary);color:#fff;padding:8px 6px;text-align:center;border-radius:6px;font-weight:600;font-size:12px}
+.assign-time{background:var(--surface2);padding:6px;text-align:center;border-radius:6px;color:var(--text2);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;font-weight:500}
+.assign-cell{min-height:64px;border-radius:6px;border:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--text3);cursor:pointer;transition:all .15s;padding:4px;position:relative}
+.assign-cell:hover{border-color:var(--primary-mid);background:var(--primary-light)}
+.assign-cell.has-teacher{background:var(--primary-light);border:1px solid #b5d4f4;border-style:solid;color:var(--text);cursor:default;flex-direction:column;gap:3px}
+.assign-cell.leave-cell{background:var(--danger-light);border:1px solid #f09595;border-style:solid;color:var(--danger)}
+.assign-cell.remove-btn{position:absolute;top:2px;right:2px;background:var(--danger);color:#fff;border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;font-size:8px;cursor:pointer;z-index:2}
+
+/* ─── MODAL ─── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:1.75rem;width:480px;max-width:95vw;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-title{font-size:16px;font-weight:600}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text2);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.modal-close:hover{background:var(--surface2)}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem}
+
+/* ─── LEAVE FORM ─── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.one{grid-template-columns:1fr}
+.leave-quota{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.quota-box{background:var(--surface2);border-radius:var(--radius);padding:12px;text-align:center}
+.quota-num{font-size:22px;font-weight:700;margin-bottom:2px}
+.quota-lbl{font-size:11.5px;color:var(--text2)}
+
+/* ─── NOTIFICATION ─── */
+.notif-list-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.notif-list-item:last-child{border-bottom:none}
+.notif-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.notif-dot.unread{background:var(--primary-mid)}
+.notif-dot.read{background:var(--border2)}
+.notif-text{font-size:13.5px;line-height:1.55}
+.notif-time{font-size:12px;color:var(--text3);margin-top:3px}
+
+/* ─── PROFILE ─── */
+.profile-header{display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:1.5rem}
+.big-avatar{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;flex-shrink:0}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.info-box{background:var(--surface2);border-radius:var(--radius);padding:10px 14px}
+.info-k{font-size:11.5px;color:var(--text2);margin-bottom:3px}
+.info-v{font-size:14px;font-weight:500}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .timetable,.assign-grid{overflow-x:auto;display:block}
+  .teacher-pool{grid-template-columns:repeat(2,1fr)}
+}
+
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:14px;font-weight:600}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500}
+
+/* Drag indicator */
+.drop-zone-active .assign-cell.empty-cell{border-color:var(--accent);background:var(--accent-light)}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN SCREEN ══════════════ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon"><i class="ti ti-school"></i></div>
+      <h1>ระบบจัดการครู</h1>
+      <p>โรงเรียนสมาร์ทเทคนิค</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">บัญชีผู้ใช้ / รหัสครู</label>
+      <input class="form-input" id="loginUser" placeholder="เช่น TCH-0042 หรือ admin">
+    </div>
+    <div class="form-group">
+      <label class="form-label">รหัสผ่าน</label>
+      <input class="form-input" type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div id="loginError" style="color:var(--danger);font-size:13px;margin-bottom:10px;display:none">รหัสผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div class="login-switch" style="margin-top:14px;font-size:12.5px">
+      บัญชีทดสอบ: <b>admin</b> / <b>1234</b> (แอดมิน) &nbsp;|&nbsp; <b>teacher</b> / <b>1234</b> (ครู)
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div class="app" id="mainApp">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <i class="ti ti-school"></i> ระบบจัดการครู
+      <span class="topbar-school">โรงเรียนสมาร์ทเทคนิค</span>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn" onclick="navigate('notify')">
+        <i class="ti ti-bell"></i>
+        <span class="notif-badge" id="notifBadge">3</span>
+      </button>
+      <div class="user-chip" onclick="navigate('profile')">
+        <div class="user-avatar" id="topAvatar">สว</div>
+        <span class="user-name" id="topName">ครูสมหวัง</span>
+        <span class="user-role-badge" id="topRole" style="display:none">ADMIN</span>
+      </div>
+      <button class="btn btn-sm" style="color:#fff;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1)" onclick="doLogout()">
+        <i class="ti ti-logout"></i> ออก
+      </button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="nav-section">เมนูหลัก</div>
+      <button class="nav-item active" id="nav-home" onclick="navigate('home')"><i class="ti ti-home"></i> หน้าหลัก</button>
+      <button class="nav-item" id="nav-profile" onclick="navigate('profile')"><i class="ti ti-user-circle"></i> โปรไฟล์ครู</button>
+      <div class="nav-divider"></div>
+      <div class="nav-section">ระบบงาน</div>
+      <button class="nav-item" id="nav-timetable" onclick="navigate('timetable')"><i class="ti ti-calendar-event"></i> ตารางสอนแทน</button>
+      <button class="nav-item" id="nav-leave" onclick="navigate('leave')"><i class="ti ti-file-description"></i> แจ้งลา / ราชการ</button>
+      <button class="nav-item" id="nav-notify" onclick="navigate('notify')"><i class="ti ti-bell"></i> การแจ้งเตือน <span class="nav-badge" id="sideNotifBadge">3</span></button>
+      <div class="nav-divider" id="adminDivider" style="display:none"></div>
+      <div class="nav-section" id="adminSection" style="display:none">แอดมิน</div>
+      <button class="nav-item" id="nav-admin" onclick="navigate('admin')" style="display:none"><i class="ti ti-layout-grid-add"></i> จัดตารางสอนแทน <span class="badge-admin" style="padding:2px 6px;border-radius:8px;font-size:10px;font-weight:700;margin-left:auto">ADMIN</span></button>
+    </nav>
+
+    <main class="content">
+
+      <!-- ── HOME ── -->
+      <div class="page active" id="page-home">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2 id="homeGreet">ยินดีต้อนรับ 👋</h2>
+            <p>วันจันทร์ที่ 11 พฤษภาคม 2569</p>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-icon blue"><i class="ti ti-users"></i></div><div class="stat-val blue">48</div><div class="stat-label">ครูทั้งหมด</div></div>
+          <div class="stat-card"><div class="stat-icon warn"><i class="ti ti-replace"></i></div><div class="stat-val warn">5</div><div class="stat-label">สอนแทนวันนี้</div></div>
+          <div class="stat-card"><div class="stat-icon red"><i class="ti ti-calendar-off"></i></div><div class="stat-val red">3</div><div class="stat-label">ลาวันนี้</div></div>
+          <div class="stat-card"><div class="stat-icon green"><i class="ti ti-check"></i></div><div class="stat-val green">12</div><div class="stat-label">อนุมัติแล้วเดือนนี้</div></div>
+        </div>
+        <div class="card">
+          <div class="section-row"><span class="section-title"><i class="ti ti-replace" style="vertical-align:-2px;margin-right:5px;color:var(--warn)"></i>รายการสอนแทนวันนี้</span><button class="btn btn-sm" onclick="navigate('timetable')">ดูทั้งหมด</button></div>
+          <table class="table"><thead><tr><th>คาบ/เวลา</th><th>วิชา</th><th>ห้อง</th><th>ครูที่ลา</th><th>ครูสอนแทน</th><th>สถานะ</th></tr></thead><tbody>
+            <tr><td>2 / 09:00-10:00</td><td>คณิตศาสตร์</td><td>ม.3/2</td><td>ครูวิภา</td><td>ครูสมชาย</td><td><span class="badge badge-green">ยืนยันแล้ว</span></td></tr>
+            <tr><td>3 / 10:00-11:00</td><td>ภาษาอังกฤษ</td><td>ม.2/1</td><td>ครูนภา</td><td><span class="badge badge-warn">รอยืนยัน</span></td><td><span class="badge badge-warn">รอยืนยัน</span></td></tr>
+            <tr><td>5 / 13:00-14:00</td><td>วิทยาศาสตร์</td><td>ม.4/3</td><td>ครูธีระ</td><td>ครูมาลี</td><td><span class="badge badge-green">ยืนยันแล้ว</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div class="section-row"><span class="section-title"><i class="ti ti-bell" style="vertical-align:-2px;margin-right:5px;color:var(--primary)"></i>การแจ้งเตือนล่าสุด</span><button class="btn btn-sm" onclick="navigate('notify')">ดูทั้งหมด</button></div>
+          <div class="notif-list-item"><div class="notif-dot unread"></div><div><div class="notif-text">ครูนภา แจ้งลาป่วย วันพฤหัสบดีที่ 14 พ.ค. — ต้องการครูสอนแทนคาบ 3</div><div class="notif-time">วันนี้ 08:15 น.</div></div></div>
+          <div class="notif-list-item"><div class="notif-dot unread"></div><div><div class="notif-text">คำขอสอนแทนของคุณคาบ 3 วันนี้ได้รับการยืนยันแล้ว</div><div class="notif-time">วันนี้ 08:00 น.</div></div></div>
+          <div class="notif-list-item"><div class="notif-dot read"></div><div><div class="notif-text">ใบลาของครูธีระ (ไปราชการ 12-13 พ.ค.) ได้รับการอนุมัติ</div><div class="notif-time">เมื่อวาน 16:30 น.</div></div></div>
+        </div>
+      </div>
+
+      <!-- ── PROFILE ── -->
+      <div class="page" id="page-profile">
+        <div class="page-header"><div class="page-header-left"><h2>โปรไฟล์ครู</h2><p>ข้อมูลส่วนตัวและบัญชีผู้ใช้</p></div></div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this,'ptab-mine')">บัญชีของฉัน</button>
+          <button class="tab" onclick="switchTab(this,'ptab-all')">ครูทั้งหมด</button>
+          <button class="tab" onclick="switchTab(this,'ptab-reg')">ลงทะเบียน</button>
+        </div>
+        <div id="ptab-mine">
+          <div class="card">
+            <div class="profile-header">
+              <div class="big-avatar" style="background:var(--primary-light);color:var(--primary)" id="profileAvatar">สว</div>
+              <div>
+                <div style="font-size:20px;font-weight:700" id="profileName">ครูสมหวัง รักเรียน</div>
+                <div style="font-size:13px;color:var(--text2);margin-top:3px" id="profileDesc">ครูประจำชั้น ม.2/1 · กลุ่มสาระภาษาอังกฤษ</div>
+                <span class="badge badge-blue" style="margin-top:8px" id="profileRoleBadge">ครู</span>
+              </div>
+            </div>
+            <div class="info-grid">
+              <div class="info-box"><div class="info-k">รหัสครู</div><div class="info-v">TCH-0042</div></div>
+              <div class="info-box"><div class="info-k">อีเมล</div><div class="info-v" style="font-size:13px">somwang@school.ac.th</div></div>
+              <div class="info-box"><div class="info-k">เบอร์โทร</div><div class="info-v">081-234-5678</div></div>
+              <div class="info-box"><div class="info-k">วุฒิการศึกษา</div><div class="info-v">ศษ.ม. (ภาษาอังกฤษ)</div></div>
+              <div class="info-box"><div class="info-k">วันเริ่มงาน</div><div class="info-v">1 ม.ค. 2558</div></div>
+              <div class="info-box"><div class="info-k">วันลาคงเหลือ</div><div class="info-v" style="color:var(--accent)">12 วัน</div></div>
+            </div>
+          </div>
+        </div>
+        <div id="ptab-all" style="display:none">
+          <div class="card">
+            <div class="section-row"><span class="section-title">รายชื่อครูทั้งหมด</span></div>
+            <table class="table"><thead><tr><th>ชื่อ-นามสกุล</th><th>กลุ่มสาระ</th><th>ห้องประจำ</th><th>สถานะ</th></tr></thead><tbody>
+              <tr><td>ครูสมหวัง รักเรียน</td><td>ภาษาอังกฤษ</td><td>ม.2/1</td><td><span class="badge badge-green">ปกติ</span></td></tr>
+              <tr><td>ครูวิภา สวัสดี</td><td>คณิตศาสตร์</td><td>ม.3/2</td><td><span class="badge badge-red">ลาป่วย</span></td></tr>
+              <tr><td>ครูธีระ ใจดี</td><td>วิทยาศาสตร์</td><td>ม.4/1</td><td><span class="badge badge-warn">ราชการ</span></td></tr>
+              <tr><td>ครูมาลี ขยัน</td><td>สังคมศึกษา</td><td>ม.1/3</td><td><span class="badge badge-green">ปกติ</span></td></tr>
+              <tr><td>ครูนภา งามจิต</td><td>ภาษาไทย</td><td>ม.5/2</td><td><span class="badge badge-red">ลาป่วย</span></td></tr>
+              <tr><td>ครูสมชาย กล้าหาญ</td><td>พลศึกษา</td><td>ม.3/1</td><td><span class="badge badge-green">ปกติ</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div id="ptab-reg" style="display:none">
+          <div class="card" style="max-width:420px">
+            <div class="card-title">ลงทะเบียนครูใหม่</div>
+            <div class="form-row"><div class="form-group"><label class="form-label">ชื่อ</label><input class="form-input" placeholder="ชื่อ"></div><div class="form-group"><label class="form-label">นามสกุล</label><input class="form-input" placeholder="นามสกุล"></div></div>
+            <div class="form-group" style="margin-bottom:12px"><label class="form-label">อีเมลโรงเรียน</label><input class="form-input" placeholder="name@school.ac.th"></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">กลุ่มสาระ</label><select class="form-input"><option>ภาษาอังกฤษ</option><option>คณิตศาสตร์</option><option>วิทยาศาสตร์</option><option>สังคมศึกษา</option><option>ภาษาไทย</option><option>พลศึกษา</option></select></div><div class="form-group"><label class="form-label">รหัสผ่าน</label><input class="form-input" type="password" placeholder="••••••••"></div></div>
+            <button class="btn btn-primary btn-block" style="margin-top:4px">สร้างบัญชีครู</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TIMETABLE (ครูดูตาราง) ── -->
+      <div class="page" id="page-timetable">
+        <div class="page-header"><div class="page-header-left"><h2>ตารางสอนแทน</h2><p>สัปดาห์ที่ 11–15 พฤษภาคม 2569</p></div></div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="section-row">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="badge badge-blue" style="padding:4px 10px">คาบของฉัน</span>
+              <span class="badge badge-warn" style="padding:4px 10px">สอนแทน</span>
+              <span class="badge badge-green" style="padding:4px 10px">ว่าง</span>
+              <span class="badge badge-gray" style="padding:4px 10px">ไม่มีคาบ</span>
+            </div>
+          </div>
+          <div class="timetable">
+            <div class="tt-header">คาบ</div><div class="tt-header">จันทร์</div><div class="tt-header">อังคาร</div><div class="tt-header">พุธ</div><div class="tt-header">พฤหัส</div><div class="tt-header">ศุกร์</div>
+            <div class="tt-time"><b>1</b><span>08-09</span></div><div class="tt-cell my-class"><div class="tt-cn">อังกฤษ</div><div class="tt-rm">ม.2/1</div></div><div class="tt-cell empty"></div><div class="tt-cell my-class"><div class="tt-cn">อังกฤษ</div><div class="tt-rm">ม.3/1</div></div><div class="tt-cell empty"></div><div class="tt-cell my-class"><div class="tt-cn">อังกฤษ</div><div class="tt-rm">ม.2/2</div></div>
+            <div class="tt-time"><b>2</b><span>09-10</span></div><div class="tt-cell empty"></div><div class="tt-cell has-sub"><div class="tt-cn">คณิตฯ</div><div class="tt-rm">ม.3/2</div><div class="tt-sb">⚡ สอนแทน</div></div><div class="tt-cell no-class"><div class="tt-cn" style="color:var(--accent)">ว่าง</div></div><div class="tt-cell empty"></div><div class="tt-cell my-class"><div class="tt-cn">อังกฤษ</div><div class="tt-rm">ม.4/1</div></div>
+            <div class="tt-time"><b>3</b><span>10-11</span></div><div class="tt-cell has-sub"><div class="tt-cn">ภาษาไทย</div><div class="tt-rm">ม.2/1</div><div class="tt-sb">⚡ สอนแทน</div></div><div class="tt-cell my-class"><div class="tt-cn">อังกฤษ</div><div class="tt-rm">ม.1/2</div></div><div class="tt-cell empty"></div><div class="tt-cell empty"></div><div class="tt-cell no-class"><div class="tt-cn" style="color:var(--accent)">ว่าง</div></div>
+            <div class="tt-time"><b>4</b><span>11-12</span></div><div class="tt-cell empty"></div><div class="tt-cell empty"></div><div class="tt-cell my-class"><div class="tt-cn">อังกฤษ</div><div class="tt-rm">ม.5/1</div></div><div class="tt-cell has-sub"><div class="tt-cn">สังคม</div><div class="tt-rm">ม.1/1</div><div class="tt-sb">⚡ สอนแทน</div></div><div class="tt-cell empty"></div>
+            <div class="tt-time"><b>5</b><span>13-14</span></div><div class="tt-cell no-class"><div class="tt-cn" style="color:var(--accent)">ว่าง</div></div><div class="tt-cell empty"></div><div class="tt-cell empty"></div><div class="tt-cell my-class"><div class="tt-cn">อังกฤษ</div><div class="tt-rm">ม.6/2</div></div><div class="tt-cell empty"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-row"><span class="section-title">คาบที่ต้องการผู้สอนแทน</span></div>
+          <table class="table"><thead><tr><th>ครูที่ลา</th><th>วันที่</th><th>วิชา / ห้อง</th><th>คาบ</th><th>เหตุผล</th><th>สถานะ</th></tr></thead><tbody>
+            <tr><td>ครูวิภา</td><td>12 พ.ค.</td><td>คณิต / ม.3/2</td><td>2</td><td>ลาป่วย</td><td><span class="badge badge-green">มีผู้รับ</span></td></tr>
+            <tr><td>ครูนภา</td><td>14 พ.ค.</td><td>ภาษาไทย / ม.5/2</td><td>1, 3</td><td>ลาป่วย</td><td><span class="badge badge-red">ยังไม่มีผู้รับ</span></td></tr>
+            <tr><td>ครูธีระ</td><td>12-13 พ.ค.</td><td>วิทย์ / ม.4/3</td><td>5</td><td>ราชการ</td><td><span class="badge badge-green">มีผู้รับ</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- ── LEAVE ── -->
+      <div class="page" id="page-leave">
+        <div class="page-header"><div class="page-header-left"><h2>แจ้งลา / ไปราชการ</h2><p>ยื่นคำขอและติดตามสถานะ</p></div></div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this,'ltab-new')">ยื่นคำขอใหม่</button>
+          <button class="tab" onclick="switchTab(this,'ltab-hist')">ประวัติคำขอ</button>
+          <button class="tab" onclick="switchTab(this,'ltab-quota')">โควตาวันลา</button>
+        </div>
+        <div id="ltab-new">
+          <div class="card" style="max-width:560px">
+            <div class="card-title">แบบฟอร์มแจ้งลา / ไปราชการ</div>
+            <div class="form-row"><div class="form-group"><label class="form-label">ประเภทการลา</label><select class="form-input"><option>ลาป่วย</option><option>ลากิจส่วนตัว</option><option>ลาพักผ่อน</option><option>ลาคลอดบุตร</option><option>ไปราชการ</option></select></div><div class="form-group"><label class="form-label">วันที่เริ่ม</label><input class="form-input" type="date" value="2026-05-15"></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">วันที่สิ้นสุด</label><input class="form-input" type="date" value="2026-05-15"></div><div class="form-group"><label class="form-label">จำนวนวัน</label><input class="form-input" value="1 วัน" readonly style="background:var(--surface2)"></div></div>
+            <div class="form-row one"><div class="form-group"><label class="form-label">สาเหตุ / รายละเอียด</label><textarea class="form-input" placeholder="ระบุเหตุผลการลา..."></textarea></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">ผู้สอนแทน (ถ้ามี)</label><select class="form-input"><option>-- เลือกครูสอนแทน --</option><option>ครูสมชาย</option><option>ครูมาลี</option><option>ครูธีระ</option></select></div><div class="form-group"><label class="form-label">แนบเอกสาร</label><input class="form-input" type="file" style="padding:5px 8px;font-size:12px"></div></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn">บันทึกร่าง</button>
+              <button class="btn btn-primary" onclick="showToast('ส่งคำขอสำเร็จ! รอการอนุมัติจากผู้บริหาร')">ส่งคำขอ</button>
+            </div>
+          </div>
+        </div>
+        <div id="ltab-hist" style="display:none">
+          <div class="card">
+            <div class="card-title">ประวัติคำขอของฉัน</div>
+            <table class="table"><thead><tr><th>ประเภท</th><th>ช่วงวัน</th><th>จำนวน</th><th>ผู้สอนแทน</th><th>สถานะ</th></tr></thead><tbody>
+              <tr><td>ลาป่วย</td><td>2–4 เม.ย. 2569</td><td>3 วัน</td><td>ครูสมชาย</td><td><span class="badge badge-green">อนุมัติ</span></td></tr>
+              <tr><td>ไปราชการ</td><td>20–22 มี.ค. 2569</td><td>3 วัน</td><td>ครูมาลี</td><td><span class="badge badge-green">อนุมัติ</span></td></tr>
+              <tr><td>ลากิจ</td><td>8 พ.ค. 2569</td><td>1 วัน</td><td>-</td><td><span class="badge badge-warn">รออนุมัติ</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div id="ltab-quota" style="display:none">
+          <div class="card" style="max-width:480px">
+            <div class="card-title">โควตาวันลาปี 2569</div>
+            <div class="leave-quota">
+              <div class="quota-box"><div class="quota-num" style="color:var(--accent)">27</div><div class="quota-lbl">วันลาป่วยคงเหลือ<br><span style="color:var(--text3)">(30 วัน)</span></div></div>
+              <div class="quota-box"><div class="quota-num" style="color:var(--warn)">8</div><div class="quota-lbl">วันลากิจคงเหลือ<br><span style="color:var(--text3)">(10 วัน)</span></div></div>
+              <div class="quota-box"><div class="quota-num" style="color:var(--primary)">10</div><div class="quota-lbl">วันลาพักผ่อนคงเหลือ<br><span style="color:var(--text3)">(10 วัน)</span></div></div>
+            </div>
+            <table class="table"><thead><tr><th>ประเภท</th><th>โควตา</th><th>ใช้ไป</th><th>คงเหลือ</th></tr></thead><tbody>
+              <tr><td>ลาป่วย</td><td>30 วัน</td><td>3 วัน</td><td style="color:var(--accent);font-weight:600">27 วัน</td></tr>
+              <tr><td>ลากิจส่วนตัว</td><td>10 วัน</td><td>2 วัน</td><td style="color:var(--accent);font-weight:600">8 วัน</td></tr>
+              <tr><td>ลาพักผ่อน</td><td>10 วัน</td><td>0 วัน</td><td style="color:var(--accent);font-weight:600">10 วัน</td></tr>
+              <tr><td>ไปราชการ</td><td>ไม่จำกัด</td><td>3 วัน</td><td>—</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOTIFY ── -->
+      <div class="page" id="page-notify">
+        <div class="page-header"><div class="page-header-left"><h2>การแจ้งเตือน</h2><p>อัปเดตจากระบบและเพื่อนครู</p></div><button class="btn btn-sm" onclick="markAllRead()">อ่านทั้งหมด</button></div>
+        <div class="card">
+          <div class="card-title">ยังไม่ได้อ่าน (3)</div>
+          <div class="notif-list-item"><div class="notif-dot unread"></div><div><div class="notif-text"><b>ครูนภา แจ้งลาป่วย</b> วันพฤหัสบดีที่ 14 พ.ค. — ต้องการผู้สอนแทนคาบ 1 และ 3 วิชาภาษาไทย ม.5/2</div><div class="notif-time">วันนี้ 08:15 น.</div></div></div>
+          <div class="notif-list-item"><div class="notif-dot unread"></div><div><div class="notif-text"><b>คำขอสอนแทน</b> คาบ 3 วันจันทร์นี้ของคุณได้รับการยืนยันแล้ว</div><div class="notif-time">วันนี้ 08:00 น.</div></div></div>
+          <div class="notif-list-item"><div class="notif-dot unread"></div><div><div class="notif-text"><b>ผู้บริหาร:</b> ประชุมครูประจำสัปดาห์ วันศุกร์ 15 พ.ค. เวลา 15:30 น. ห้องประชุมใหญ่</div><div class="notif-time">เมื่อวาน 17:00 น.</div></div></div>
+          <div class="divider"></div>
+          <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px">อ่านแล้ว</div>
+          <div class="notif-list-item"><div class="notif-dot read"></div><div><div class="notif-text">ใบลาไปราชการของครูธีระ (12-13 พ.ค.) ได้รับการอนุมัติ ครูมาลีจะสอนแทน</div><div class="notif-time">เมื่อวาน 16:30 น.</div></div></div>
+          <div class="notif-list-item"><div class="notif-dot read"></div><div><div class="notif-text">ระบบอัปเดตตารางสอนแทนสัปดาห์ที่ 11-15 พ.ค. เรียบร้อยแล้ว</div><div class="notif-time">11 พ.ค. 09:00 น.</div></div></div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN: จัดตารางสอนแทน ── -->
+      <div class="page" id="page-admin">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2><i class="ti ti-layout-grid-add" style="vertical-align:-2px;margin-right:6px;color:var(--primary)"></i>จัดตารางสอนแทน <span class="badge badge-admin" style="font-size:12px;padding:3px 10px;vertical-align:middle">ADMIN</span></h2>
+            <p>ลากครูไปวางในช่องว่าง หรือกดปุ่มเพื่อมอบหมาย</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="clearAll()"><i class="ti ti-refresh"></i> รีเซ็ต</button>
+            <button class="btn btn-primary btn-sm" onclick="saveSchedule()"><i class="ti ti-device-floppy"></i> บันทึกตาราง</button>
+          </div>
+        </div>
+
+        <!-- ครูที่ลา -->
+        <div class="card" style="margin-bottom:1rem;border-left:4px solid var(--danger)">
+          <div class="section-row"><span class="section-title" style="color:var(--danger)"><i class="ti ti-calendar-off" style="vertical-align:-2px;margin-right:5px"></i>ครูที่ลา / ไปราชการ (ต้องจัดผู้สอนแทน)</span></div>
+          <table class="table"><thead><tr><th>ครู</th><th>ประเภท</th><th>ช่วงวัน</th><th>วิชา / ห้อง</th><th>คาบ</th><th>สถานะ</th></tr></thead><tbody>
+            <tr><td><span style="font-weight:600">ครูวิภา</span><br><span style="font-size:11px;color:var(--text2)">คณิตศาสตร์</span></td><td><span class="badge badge-red">ลาป่วย</span></td><td>จ. 11 พ.ค.</td><td>คณิตศาสตร์ / ม.3/2</td><td>คาบ 2</td><td><span class="badge badge-green">จัดแล้ว</span></td></tr>
+            <tr><td><span style="font-weight:600">ครูนภา</span><br><span style="font-size:11px;color:var(--text2)">ภาษาไทย</span></td><td><span class="badge badge-red">ลาป่วย</span></td><td>พฤ. 14 พ.ค.</td><td>ภาษาไทย / ม.5/2</td><td>คาบ 1, 3</td><td><span class="badge badge-red">ยังไม่จัด</span></td></tr>
+            <tr><td><span style="font-weight:600">ครูธีระ</span><br><span style="font-size:11px;color:var(--text2)">วิทยาศาสตร์</span></td><td><span class="badge badge-warn">ราชการ</span></td><td>อ-พ. 12-13 พ.ค.</td><td>วิทยาศาสตร์ / ม.4/3</td><td>คาบ 5</td><td><span class="badge badge-green">จัดแล้ว</span></td></tr>
+          </tbody></table>
+        </div>
+
+        <!-- เลือกวัน -->
+        <div class="card" style="margin-bottom:1rem">
+          <div class="section-row">
+            <span class="section-title">จัดตารางสอนแทน — เลือกวัน</span>
+            <div style="display:flex;gap:6px">
+              <select class="form-input" id="daySelect" onchange="renderAssignGrid()" style="width:auto;font-size:13px;padding:5px 10px">
+                <option value="0">จันทร์ 11 พ.ค.</option>
+                <option value="1">อังคาร 12 พ.ค.</option>
+                <option value="2">พุธ 13 พ.ค.</option>
+                <option value="3">พฤหัสบดี 14 พ.ค.</option>
+                <option value="4">ศุกร์ 15 พ.ค.</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- LEGEND -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem">
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:14px;height:14px;background:#e6f1fb;border:1px solid #b5d4f4;border-radius:3px"></div> มีคาบปกติ</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:14px;height:14px;background:#fcebeb;border:1px solid #f09595;border-radius:3px"></div> ครูลา (ต้องหาผู้แทน)</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:14px;height:14px;background:#e1f5ee;border:1px solid #9fe1cb;border-radius:3px"></div> มอบหมายสอนแทนแล้ว</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:14px;height:14px;background:#f1f3f7;border:1px solid #c8cfd8;border-radius:3px;border-style:dashed"></div> ว่าง (กดเพื่อมอบหมาย)</div>
+          </div>
+
+          <!-- คลังครูสำรอง -->
+          <div class="section-title" style="margin-bottom:8px;font-size:13px;color:var(--text2)"><i class="ti ti-users" style="vertical-align:-2px;margin-right:4px"></i>ครูที่ว่างวันนี้ (กดเพื่อเลือก)</div>
+          <div class="teacher-pool" id="teacherPool"></div>
+          <div class="divider"></div>
+
+          <!-- ASSIGN GRID -->
+          <div class="section-title" style="margin-bottom:10px">ตารางมอบหมายผู้สอนแทน</div>
+          <div id="assignGrid"></div>
+        </div>
+
+        <!-- Log -->
+        <div class="card">
+          <div class="card-title"><i class="ti ti-history" style="vertical-align:-2px;margin-right:5px;color:var(--text2)"></i>ประวัติการมอบหมาย</div>
+          <table class="table"><thead><tr><th>เวลา</th><th>ผู้ดำเนินการ</th><th>รายการ</th></tr></thead>
+          <tbody id="logTable">
+            <tr><td>08:30</td><td>ผอ.สมศักดิ์</td><td>มอบหมาย ครูสมชาย สอนแทน คณิต ม.3/2 คาบ 2 (จ.)</td></tr>
+            <tr><td>08:35</td><td>ผอ.สมศักดิ์</td><td>มอบหมาย ครูมาลี สอนแทน วิทย์ ม.4/3 คาบ 5 (อ.)</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal: เลือกผู้สอนแทน -->
+<div class="overlay" id="assignModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">เลือกผู้สอนแทน</div>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">ยกเลิก</button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1a3a6e;color:#fff;padding:12px 20px;border-radius:10px;font-size:13.5px;font-weight:500;display:none;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2);max-width:320px"></div>
+
+<script>
+// ── DATA ──
+const USERS = {
+  'admin':   {pass:'1234', name:'ผอ.สมศักดิ์ มีสติ', role:'admin', initials:'สศ', subject:'ผู้อำนวยการ'},
+  'teacher': {pass:'1234', name:'ครูสมหวัง รักเรียน', role:'teacher', initials:'สว', subject:'ภาษาอังกฤษ'}
+};
+let currentUser = null;
+
+const TEACHERS = [
+  {id:1, name:'ครูสมชาย', sub:'พลศึกษา', color:'#1a56a0', avail:[0,1,2,3,4]},
+  {id:2, name:'ครูมาลี',  sub:'สังคมฯ',   color:'#1d9e75', avail:[0,1,2,3,4]},
+  {id:3, name:'ครูสุดา',  sub:'ศิลปะ',    color:'#ba7517', avail:[0,1,2,3,4]},
+  {id:4, name:'ครูพงษ์',  sub:'ดนตรี',    color:'#a32d2d', avail:[0,1,2,3,4]},
+  {id:5, name:'ครูกาญจน์',sub:'คอมพิวเตอร์',color:'#534ab7',avail:[0,2,4]},
+];
+
+const PERIODS = [
+  {num:1,time:'08:00-09:00'},{num:2,time:'09:00-10:00'},
+  {num:3,time:'10:00-11:00'},{num:4,time:'11:00-12:00'},
+  {num:5,time:'13:00-14:00'}
+];
+
+// assignments[day][period] = teacherId or null
+const assignments = Array.from({length:5},()=>Array(5).fill(null));
+// Pre-fill some
+assignments[0][1] = 1; // Mon P2: ครูสมชาย
+assignments[1][4] = 2; // Tue P5: ครูมาลี
+
+let selectedTeacher = null;
+let pendingCell = null;
+
+// ── AUTH ──
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const user=USERS[u];
+  if(!user||user.pass!==p){document.getElementById('loginError').style.display='block';return;}
+  document.getElementById('loginError').style.display='none';
+  currentUser=user;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').style.display='flex';
+  // Update UI
+  document.getElementById('topAvatar').textContent=user.initials;
+  document.getElementById('topName').textContent=user.name.split(' ')[0];
+  document.getElementById('homeGreet').textContent='ยินดีต้อนรับ, '+user.name+' 👋';
+  document.getElementById('profileName').textContent=user.name;
+  document.getElementById('profileDesc').textContent=user.subject;
+  document.getElementById('profileAvatar').textContent=user.initials;
+  document.getElementById('profileRoleBadge').textContent=user.role==='admin'?'แอดมิน':'ครู';
+  document.getElementById('profileRoleBadge').className='badge '+(user.role==='admin'?'badge-admin':'badge-blue');
+  if(user.role==='admin'){
+    document.getElementById('topRole').style.display='inline-block';
+    document.getElementById('nav-admin').style.display='flex';
+    document.getElementById('adminSection').style.display='block';
+    document.getElementById('adminDivider').style.display='block';
+  }
+  navigate('home');
+  renderAssignGrid();
+}
+function doLogout(){
+  currentUser=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('nav-admin').style.display='none';
+  document.getElementById('adminSection').style.display='none';
+  document.getElementById('adminDivider').style.display='none';
+  document.getElementById('topRole').style.display='none';
+}
+
+// ── NAV ──
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const navEl=document.getElementById('nav-'+page);
+  if(navEl)navEl.classList.add('active');
+}
+function switchTab(btn,tabId){
+  const parent=btn.closest('.page');
+  const prefix=tabId.split('-')[0]+'-';
+  parent.querySelectorAll('[id^="'+prefix+'"]').forEach(d=>d.style.display='none');
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).style.display='block';
+}
+function markAllRead(){
+  document.querySelectorAll('.notif-dot.unread').forEach(d=>{d.classList.remove('unread');d.classList.add('read');});
+  document.getElementById('notifBadge').style.display='none';
+  document.getElementById('sideNotifBadge').style.display='none';
+}
+
+// ── ADMIN SCHEDULE ──
+function renderTeacherPool(){
+  const day=parseInt(document.getElementById('daySelect').value);
+  const pool=document.getElementById('teacherPool');
+  pool.innerHTML='';
+  TEACHERS.forEach(t=>{
+    const avail=t.avail.includes(day);
+    const div=document.createElement('div');
+    div.className='teacher-card'+(avail?'':' unavailable');
+    div.innerHTML=`<div class="tc-avatar" style="background:${t.color}22;color:${t.color}">${t.name.replace('ครู','').slice(0,2)}</div><div><div class="tc-name">${t.name}</div><div class="tc-sub">${t.sub}</div></div>`;
+    if(avail){
+      div.onclick=()=>selectTeacher(t,div);
+    }
+    pool.appendChild(div);
+  });
+}
+function selectTeacher(t,el){
+  document.querySelectorAll('.teacher-card').forEach(c=>c.style.outline='');
+  if(selectedTeacher&&selectedTeacher.id===t.id){selectedTeacher=null;return;}
+  selectedTeacher=t;
+  el.style.outline='2px solid var(--primary)';
+  showToast(t.name+' ถูกเลือก — กดที่ช่องตารางเพื่อมอบหมาย');
+}
+function renderAssignGrid(){
+  renderTeacherPool();
+  const day=parseInt(document.getElementById('daySelect').value);
+  const grid=document.getElementById('assignGrid');
+  grid.innerHTML='';
+  grid.style.display='grid';
+  grid.style.gridTemplateColumns='80px repeat(5,1fr)';
+  grid.style.gap='3px';
+  // Headers
+  ['คาบ/วิชา','ครู 1','ครู 2','ครู 3','ครู 4','ครู 5'].forEach((h,i)=>{
+    const el=document.createElement('div');
+    el.className='assign-header';
+    el.textContent=i===0?'คาบ':['สมหวัง','วิภา','ธีระ','มาลี','นภา'][i-1];
+    grid.appendChild(el);
+  });
+  // Rows
+  PERIODS.forEach((p,pi)=>{
+    const time=document.createElement('div');
+    time.className='assign-time';
+    time.innerHTML=`<b>คาบ ${p.num}</b><span>${p.time}</span>`;
+    grid.appendChild(time);
+    for(let ti=0;ti<5;ti++){
+      const cell=document.createElement('div');
+      const isLeave=(ti===1&&day===0&&pi===1)||(ti===4&&day===3&&pi===0)||(ti===4&&day===3&&pi===2)||(ti===2&&day===1&&pi===4);
+      if(isLeave){
+        cell.className='assign-cell leave-cell';
+        cell.innerHTML='<i class="ti ti-calendar-off" style="font-size:16px;margin-bottom:2px"></i><span style="font-size:11px">ครูลา</span>';
+      } else if(assignments[day]&&assignments[day][pi]&&ti===0){
+        // just show normal class
+        cell.className='assign-cell has-teacher';
+        cell.innerHTML=`<div style="font-size:11px;font-weight:600;color:var(--primary)">คาบปกติ</div>`;
+      } else {
+        const assigned=getCellAssign(day,pi,ti);
+        if(assigned){
+          const t=TEACHERS.find(x=>x.id===assigned);
+          cell.className='assign-cell has-teacher';
+          cell.innerHTML=`<div style="font-size:11px;font-weight:600;color:var(--accent)">${t?t.name:'ครู'}</div><div style="font-size:10px;color:var(--text2)">${t?t.sub:''}</div><div class="assign-cell remove-btn" onclick="removeAssign(${day},${pi},${ti},event)">✕</div>`;
+        } else {
+          cell.className='assign-cell';
+          cell.innerHTML='<span style="font-size:11px">+ มอบหมาย</span>';
+          cell.onclick=()=>assignCell(day,pi,ti,cell);
+        }
+      }
+      grid.appendChild(cell);
+    }
+  });
+}
+
+// Simple per-cell store: key = "day-period-teacher_col"
+const cellMap={};
+function getCellAssign(d,p,t){return cellMap[d+'-'+p+'-'+t]||null;}
+function removeAssign(d,p,t,e){
+  e.stopPropagation();
+  delete cellMap[d+'-'+p+'-'+t];
+  renderAssignGrid();
+  showToast('ยกเลิกการมอบหมายแล้ว');
+}
+function assignCell(d,p,t,cell){
+  if(selectedTeacher){
+    cellMap[d+'-'+p+'-'+t]=selectedTeacher.id;
+    const tn=selectedTeacher.name;
+    addLog(tn+' สอนแทน คาบ '+(p+1)+' วันที่ '+['จ','อ','พ','พฤ','ศ'][d]);
+    selectedTeacher=null;
+    document.querySelectorAll('.teacher-card').forEach(c=>c.style.outline='');
+    renderAssignGrid();
+    showToast('มอบหมาย '+tn+' สำเร็จ!');
+  } else {
+    // Show picker modal
+    pendingCell={d,p,t};
+    const day=parseInt(document.getElementById('daySelect').value);
+    const avail=TEACHERS.filter(x=>x.avail.includes(day));
+    document.getElementById('modalTitle').textContent='เลือกผู้สอนแทน — คาบ '+(p+1);
+    document.getElementById('modalBody').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+      avail.map(x=>`<button class="teacher-card" style="border:1px solid var(--border);cursor:pointer" onclick="pickTeacher(${x.id})">
+        <div class="tc-avatar" style="background:${x.color}22;color:${x.color};width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0">${x.name.replace('ครู','').slice(0,2)}</div>
+        <div><div class="tc-name">${x.name}</div><div class="tc-sub">${x.sub}</div></div>
+      </button>`).join('')+'</div>';
+    document.getElementById('assignModal').classList.add('open');
+  }
+}
+function pickTeacher(tid){
+  if(!pendingCell)return;
+  const {d,p,t}=pendingCell;
+  cellMap[d+'-'+p+'-'+t]=tid;
+  const teacher=TEACHERS.find(x=>x.id===tid);
+  addLog((teacher?teacher.name:'')+' สอนแทน คาบ '+(p+1)+' วันที่ '+['จ','อ','พ','พฤ','ศ'][d]);
+  closeModal();
+  renderAssignGrid();
+  showToast('มอบหมาย '+(teacher?teacher.name:'')+' สำเร็จ!');
+}
+function closeModal(){document.getElementById('assignModal').classList.remove('open');pendingCell=null;}
+function addLog(txt){
+  const now=new Date();
+  const time=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const row=document.createElement('tr');
+  row.innerHTML=`<td>${time}</td><td>${currentUser?currentUser.name:'แอดมิน'}</td><td>${txt}</td>`;
+  const tb=document.getElementById('logTable');
+  tb.insertBefore(row,tb.firstChild);
+}
+function clearAll(){
+  Object.keys(cellMap).forEach(k=>delete cellMap[k]);
+  selectedTeacher=null;
+  renderAssignGrid();
+  showToast('รีเซ็ตตารางแล้ว');
+}
+function saveSchedule(){showToast('บันทึกตารางสอนแทนเรียบร้อย ✓');}
+
+// ── UTILS ──
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.style.display='none',3000);
+}
+document.getElementById('assignModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
